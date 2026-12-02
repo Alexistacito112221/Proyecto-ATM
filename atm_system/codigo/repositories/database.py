@@ -9,28 +9,32 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 from contextlib import contextmanager
+from threading import Lock
 
 
 class DatabaseManager:
     """Gestiona la base de datos SQLite del sistema."""
 
-    _instance = None
+    _instance: Optional["DatabaseManager"] = None
+    _lock = Lock()
 
     def __new__(cls, db_path: Optional[str] = None):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance._initialized = False
-        return cls._instance
+        with cls._lock:
+            if cls._instance is None:
+                cls._instance = super().__new__(cls)
+                cls._instance._initialized = False
+            return cls._instance
 
     def __init__(self, db_path: Optional[str] = None):
-        if self._initialized:
-            return
-        self.db_path = db_path or os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            '..', '..', 'database', 'atm_database.db'
-        )
-        self._initialized = True
-        self._init_database()
+        with self._lock:
+            if self._initialized:
+                return
+            self.db_path = db_path or os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                '..', '..', 'database', 'atm_database.db'
+            )
+            self._init_database()
+            self._initialized = True
 
     @contextmanager
     def get_connection(self):

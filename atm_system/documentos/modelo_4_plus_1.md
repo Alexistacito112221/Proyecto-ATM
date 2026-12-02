@@ -138,7 +138,7 @@ atm_system/
 
 ### Patrones de Diseno Aplicados
 - **Fachada (Facade)**: CajeroFacade unifica subsistemas complejos
-- **Singleton**: DatabaseManager para una unica conexion a BD
+- **Singleton**: `DatabaseManager` mantiene una unica instancia compartida y sincroniza su creacion e inicializacion. Cada operacion abre y cierra su propia conexion SQLite mediante `get_connection()`.
 - **Repository**: Acceso a datos desacoplado de la logica de negocio
 - **Domain Model**: Entidades con logica de negocio propia
 
